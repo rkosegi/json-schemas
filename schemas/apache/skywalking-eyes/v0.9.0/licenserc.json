@@ -1,0 +1,236 @@
+{
+  "$id": "https://json.schemastore.org/licenserc.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "definitions": {
+    "dependency": {
+      "additionalProperties": false,
+      "description": "Dependency license resolve/check configuration.",
+      "properties": {
+        "excludes": {
+          "description": "Dependencies excluded from the license check.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "recursive": {
+                "default": false,
+                "description": "Also exclude the transitive dependencies of this dependency.",
+                "type": "boolean"
+              },
+              "version": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "files": {
+          "description": "Files that declare the project's dependencies (go.mod, pom.xml, package.json, Cargo.toml, Gemfile.lock, ...). Relative paths are relative to the config file.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "licenses": {
+          "description": "Manually declared licenses for dependencies whose license cannot be identified automatically.",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "license": {
+                "description": "SPDX identifier of the license.",
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "version": {
+                "description": "Version(s) of the dependency; may be a comma-separated list.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "name",
+              "license"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "require_fsf_free": {
+          "default": false,
+          "description": "Require every dependency license to be FSF Free/Libre.",
+          "type": "boolean"
+        },
+        "require_osi_approved": {
+          "default": false,
+          "description": "Require every dependency license to be OSI approved.",
+          "type": "boolean"
+        },
+        "threshold": {
+          "default": 75,
+          "description": "Minimum percentage of a license file that must match license text for the license to be identified. Default 75.",
+          "maximum": 100,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "header": {
+      "additionalProperties": false,
+      "properties": {
+        "comment": {
+          "description": "When to comment on the pull request (GitHub Actions only).",
+          "enum": [
+            "always",
+            "never",
+            "on-failure"
+          ],
+          "type": "string"
+        },
+        "language": {
+          "additionalProperties": {
+            "$ref": "#/definitions/language"
+          },
+          "description": "Custom or overridden language definitions, keyed by language name (e.g. \"Go\", \"Python\").",
+          "type": "object"
+        },
+        "license": {
+          "$ref": "#/definitions/license"
+        },
+        "license-location-threshold": {
+          "default": 80,
+          "description": "Index (in characters from file start) within which the license header must be found. Values <= 0 fall back to the default of 80.",
+          "type": "integer"
+        },
+        "paths": {
+          "default": [
+            "**"
+          ],
+          "description": "Glob patterns of files to check (and fix). Defaults to [\"**\"]. Listing existing file paths directly is much faster in large repositories.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "paths-ignore": {
+          "description": "Glob patterns of files to ignore.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "language": {
+      "additionalProperties": false,
+      "properties": {
+        "comment_style_id": {
+          "description": "ID of a comment style defined in license-eye's assets/styles.yaml.",
+          "examples": [
+            "SlashAsterisk",
+            "Hashtag",
+            "DoubleSlash",
+            "AngleBracket"
+          ],
+          "type": "string"
+        },
+        "extensions": {
+          "description": "File extensions including the leading dot, e.g. \".go\".",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "filenames": {
+          "description": "Exact file names, e.g. \"Dockerfile\".",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "type": {
+          "examples": [
+            "programming",
+            "markup",
+            "data",
+            "prose"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "license": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "description": "Full license header text (without comment markers). Overrides the text generated from spdx-id.",
+          "type": "string"
+        },
+        "copyright-owner": {
+          "description": "Copyright owner placed into the generated header.",
+          "type": "string"
+        },
+        "copyright-year": {
+          "description": "Copyright year placed into the generated header.",
+          "examples": [
+            "2024",
+            "2020-2026"
+          ],
+          "type": "string"
+        },
+        "pattern": {
+          "description": "Regular expression matched against existing headers, to accept variations of the header text.",
+          "format": "regex",
+          "type": "string"
+        },
+        "software-name": {
+          "description": "Software name placed into the generated header (where the license template uses it).",
+          "type": "string"
+        },
+        "spdx-id": {
+          "description": "SPDX identifier of the license, e.g. Apache-2.0. Used to generate the header content when 'content' is not given.",
+          "examples": [
+            "Apache-2.0",
+            "MIT",
+            "BSD-3-Clause"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "description": "Configuration file (.licenserc.yaml) for Apache SkyWalking Eyes / license-eye. Derived from the Go structs in pkg/config, pkg/header, pkg/deps and pkg/comments.",
+  "properties": {
+    "dependency": {
+      "$ref": "#/definitions/dependency"
+    },
+    "header": {
+      "description": "License header check/fix configuration. Either a single header config, or a list of header configs (each applied to its own set of paths).",
+      "oneOf": [
+        {
+          "$ref": "#/definitions/header"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/header"
+          },
+          "minItems": 1,
+          "type": "array"
+        }
+      ]
+    }
+  },
+  "title": "SkyWalking Eyes (license-eye) configuration",
+  "type": "object"
+}

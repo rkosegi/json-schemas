@@ -24,6 +24,13 @@ schemas:
     url: https://raw.githubusercontent.com/rkosegi/db2rest-bridge/refs/heads/main/schemas/config.schema.json
     versions:
       v1.0.6: https://github.com/rkosegi/db2rest-bridge/releases/download/v1.0.6/config.schema.json
+  - description: SkyWalking Eyes (license-eye) configuration
+    fileMatch:
+      - '.licenserc.yaml'
+    name: SkyWalking Eyes (license-eye) configuration
+    url: https://raw.githubusercontent.com/rkosegi/json-schemas/refs/heads/main/schemas/apache/skywalking-eyes/v0.9.0/licenserc.json
+    versions:
+      v0.0.9: https://raw.githubusercontent.com/rkosegi/json-schemas/refs/heads/main/schemas/apache/skywalking-eyes/v0.9.0/licenserc.json
   - description: Base configuration for http servers
     fileMatch:
       - '**/config.yaml'
